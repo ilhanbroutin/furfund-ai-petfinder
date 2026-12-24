@@ -1,0 +1,729 @@
+{
+  "project": "FurFund AI",
+  "competition": "petfinder-ai-fur-good",
+  "pawpularity": {
+    "dataset": {
+      "name": "PetFinder.my Pawpularity Contest (Starter Dataset)",
+      "rows": 9912,
+      "target_mean": 38.04,
+      "target_std": 20.59,
+      "cv_scheme": "5-fold StratifiedKFold (10 quantile bins)"
+    },
+    "backbone": "efficientnet_b0",
+    "models": [
+      {
+        "name": "Constant Mean Baseline",
+        "oof_rmse": 20.5912
+      },
+      {
+        "name": "12-Flag Metadata (Ridge)",
+        "oof_rmse": 20.5898
+      },
+      {
+        "name": "12-Flag Metadata (LightGBM)",
+        "oof_rmse": 20.5696
+      },
+      {
+        "name": "Handcrafted CV + Meta (LightGBM)",
+        "oof_rmse": 20.58
+      },
+      {
+        "name": "Frozen EfficientNet-B0 + Multi-Task Ridge/LogReg (5-fold OOF)",
+        "oof_rmse": 18.5643,
+        "fold_rmses": [
+          18.3812,
+          18.8125,
+          18.6427,
+          18.6556,
+          18.3251
+        ],
+        "chosen_alphas": [
+          10000.0,
+          10000.0,
+          10000.0,
+          10000.0,
+          10000.0
+        ],
+        "mean_attr_roc_auc": 0.8409
+      }
+    ],
+    "improvement_vs_mean_rmse": 2.0269,
+    "improvement_vs_handcrafted_rmse": 2.0157,
+    "auxiliary_attr_aucs": {
+      "Subject Focus": 0.873,
+      "Eyes": 0.764,
+      "Face": 0.817,
+      "Near": 0.8963,
+      "Action": 0.6007,
+      "Accessory": 0.7997,
+      "Group": 0.8656,
+      "Collage": 0.9656,
+      "Human": 0.9378,
+      "Occlusion": 0.9028,
+      "Info": 0.9181,
+      "Blur": 0.7508
+    },
+    "error_analysis": {
+      "by_flag": [
+        {
+          "flag": "Blur",
+          "count": 698,
+          "mean_true": 36.28,
+          "mean_pred": 38.77,
+          "rmse": 18.66
+        },
+        {
+          "flag": "Collage",
+          "count": 492,
+          "mean_true": 38.2,
+          "mean_pred": 38.54,
+          "rmse": 18.95
+        },
+        {
+          "flag": "Occlusion",
+          "count": 1705,
+          "mean_true": 38.13,
+          "mean_pred": 38.29,
+          "rmse": 18.27
+        },
+        {
+          "flag": "Info",
+          "count": 607,
+          "mean_true": 37.66,
+          "mean_pred": 38.44,
+          "rmse": 18.64
+        },
+        {
+          "flag": "Group",
+          "count": 1282,
+          "mean_true": 38.92,
+          "mean_pred": 37.73,
+          "rmse": 19.09
+        },
+        {
+          "flag": "Human",
+          "count": 1648,
+          "mean_true": 38.22,
+          "mean_pred": 38.33,
+          "rmse": 18.83
+        },
+        {
+          "flag": "Action",
+          "count": 99,
+          "mean_true": 37.76,
+          "mean_pred": 38.94,
+          "rmse": 18.46
+        }
+      ],
+      "by_quintile": [
+        {
+          "quintile": "Q1 (Lowest)",
+          "count": 2098,
+          "mean_true": 16.16,
+          "mean_pred": 35.07,
+          "rmse": 21.78,
+          "mae": 18.93
+        },
+        {
+          "quintile": "Q2",
+          "count": 2098,
+          "mean_true": 27.11,
+          "mean_pred": 35.22,
+          "rmse": 10.55,
+          "mae": 8.61
+        },
+        {
+          "quintile": "Q3",
+          "count": 1790,
+          "mean_true": 33.79,
+          "mean_pred": 36.55,
+          "rmse": 7.35,
+          "mae": 5.56
+        },
+        {
+          "quintile": "Q4",
+          "count": 1995,
+          "mean_true": 43.59,
+          "mean_pred": 39.05,
+          "rmse": 9.37,
+          "mae": 7.63
+        },
+        {
+          "quintile": "Q5 (Highest)",
+          "count": 1931,
+          "mean_true": 71.89,
+          "mean_pred": 44.63,
+          "rmse": 31.49,
+          "mae": 27.54
+        }
+      ]
+    },
+    "artifact": {
+      "path": "artifacts/models/pawpularity_multitask.onnx",
+      "size_mb": 15.33,
+      "opset": 17,
+      "single_file_embedded": true,
+      "output_0_mode": "direct_pawpularity_score_1_100",
+      "output_1_12_mode": "binary_attr_logits_sigmoid",
+      "pt_vs_ort_max_abs_diff": 3e-06,
+      "pt_vs_ort_paw_max_diff": 1.5e-05,
+      "input_shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "output_shape": [
+        1,
+        13
+      ]
+    },
+    "studio_samples_count": 6,
+    "crop_lift_validation": {
+      "n_heldout_images": 500,
+      "mean_orig_score": 38.66,
+      "mean_best_score": 41.14,
+      "mean_delta": 2.49,
+      "median_delta": 1.63,
+      "p90_delta": 6.25,
+      "pct_improved_gt_0_5": 73.2,
+      "pct_improved_gt_2_0": 44.2,
+      "pct_original_already_best": 13.4,
+      "winner_counts": {
+        "center_85": 93,
+        "upper_80_enhanced": 68,
+        "saliency_75": 157,
+        "upper_80": 42,
+        "original": 67,
+        "enhance_only": 73
+      }
+    }
+  },
+  "adoption_urgency": {
+    "dataset": {
+      "name": "PetFinder.my Adoption Prediction (Starter Dataset)",
+      "rows": 14993,
+      "unique_rescuers": 5595,
+      "class_counts": {
+        "0": 410,
+        "1": 3090,
+        "2": 4037,
+        "3": 3259,
+        "4": 4197
+      },
+      "cv_scheme": "5-fold StratifiedGroupKFold grouped by RescuerID",
+      "sentiment_files_used": 14442
+    },
+    "models": [
+      {
+        "name": "Class-Prior Baseline",
+        "log_loss": 1.4654,
+        "brier_score": 0.7587,
+        "qwk_argmax_expected": 0.0,
+        "qwk_threshold_opt": 0.0,
+        "unadopted_c4_roc_auc": 0.4997,
+        "unadopted_c4_pr_auc": 0.2798,
+        "slow_c34_roc_auc": 0.4997
+      },
+      {
+        "name": "Multinomial Logistic Reg",
+        "log_loss": 1.3795,
+        "brier_score": 0.7161,
+        "qwk_argmax_expected": 0.2313,
+        "qwk_threshold_opt": 0.3423,
+        "unadopted_c4_roc_auc": 0.7269,
+        "unadopted_c4_pr_auc": 0.5019,
+        "slow_c34_roc_auc": 0.6759
+      },
+      {
+        "name": "LightGBM Browser (Raw)",
+        "log_loss": 1.3609,
+        "brier_score": 0.7077,
+        "qwk_argmax_expected": 0.2551,
+        "qwk_threshold_opt": 0.3866,
+        "unadopted_c4_roc_auc": 0.752,
+        "unadopted_c4_pr_auc": 0.5396,
+        "slow_c34_roc_auc": 0.6943
+      },
+      {
+        "name": "LightGBM Browser (Temp-Calibrated)",
+        "log_loss": 1.3607,
+        "brier_score": 0.7077,
+        "qwk_argmax_expected": 0.2535,
+        "qwk_threshold_opt": 0.3868,
+        "unadopted_c4_roc_auc": 0.752,
+        "unadopted_c4_pr_auc": 0.5396,
+        "slow_c34_roc_auc": 0.6943
+      },
+      {
+        "name": "LightGBM Full (+Sentiment+TF-IDF)",
+        "log_loss": 1.3667,
+        "brier_score": 0.7111,
+        "qwk_argmax_expected": 0.2526,
+        "qwk_threshold_opt": 0.372,
+        "unadopted_c4_roc_auc": 0.7448,
+        "unadopted_c4_pr_auc": 0.5285,
+        "slow_c34_roc_auc": 0.6901
+      },
+      {
+        "name": "XGBoost (Browser Features)",
+        "log_loss": 1.3586,
+        "brier_score": 0.7068,
+        "qwk_argmax_expected": 0.2498,
+        "qwk_threshold_opt": 0.3787,
+        "unadopted_c4_roc_auc": 0.751,
+        "unadopted_c4_pr_auc": 0.5362,
+        "slow_c34_roc_auc": 0.6949
+      }
+    ],
+    "leakage_audit": {
+      "leaky_random_kfold": {
+        "name": "LEAKY Random StratifiedKFold (Audit)",
+        "log_loss": 1.3294,
+        "brier_score": 0.6932,
+        "qwk_argmax_expected": 0.2696,
+        "qwk_threshold_opt": 0.4022,
+        "unadopted_c4_roc_auc": 0.7746,
+        "unadopted_c4_pr_auc": 0.5685,
+        "slow_c34_roc_auc": 0.7108
+      },
+      "honest_rescuer_group_kfold": {
+        "name": "LightGBM Browser (Raw)",
+        "log_loss": 1.3609,
+        "brier_score": 0.7077,
+        "qwk_argmax_expected": 0.2551,
+        "qwk_threshold_opt": 0.3866,
+        "unadopted_c4_roc_auc": 0.752,
+        "unadopted_c4_pr_auc": 0.5396,
+        "slow_c34_roc_auc": 0.6943
+      },
+      "log_loss_optimism_gap": 0.0315,
+      "c4_auc_optimism_gap": 0.0226
+    },
+    "calibration": {
+      "temperature": 1.0319,
+      "brier_before": 0.7077,
+      "brier_after": 0.7077,
+      "bins_c4": [
+        {
+          "bin_center": 0.05,
+          "mean_pred": 0.0748,
+          "empirical_rate": 0.0566,
+          "count": 1520
+        },
+        {
+          "bin_center": 0.15,
+          "mean_pred": 0.149,
+          "empirical_rate": 0.1388,
+          "count": 4648
+        },
+        {
+          "bin_center": 0.25,
+          "mean_pred": 0.2465,
+          "empirical_rate": 0.2337,
+          "count": 3111
+        },
+        {
+          "bin_center": 0.35,
+          "mean_pred": 0.3484,
+          "empirical_rate": 0.3499,
+          "count": 2109
+        },
+        {
+          "bin_center": 0.45,
+          "mean_pred": 0.4466,
+          "empirical_rate": 0.4685,
+          "count": 1603
+        },
+        {
+          "bin_center": 0.55,
+          "mean_pred": 0.5457,
+          "empirical_rate": 0.5917,
+          "count": 1139
+        },
+        {
+          "bin_center": 0.65,
+          "mean_pred": 0.6415,
+          "empirical_rate": 0.6215,
+          "count": 605
+        },
+        {
+          "bin_center": 0.75,
+          "mean_pred": 0.7416,
+          "empirical_rate": 0.7857,
+          "count": 224
+        },
+        {
+          "bin_center": 0.85,
+          "mean_pred": 0.8296,
+          "empirical_rate": 0.7059,
+          "count": 34
+        }
+      ]
+    },
+    "subgroups": [
+      {
+        "subgroup": "Dogs",
+        "count": 8132,
+        "actual_unadopted_rate": 0.2969,
+        "pred_unadopted_rate": 0.3013,
+        "calibration_gap": 0.0044,
+        "roc_auc_c4": 0.7615,
+        "log_loss": 1.3315
+      },
+      {
+        "subgroup": "Cats",
+        "count": 6861,
+        "actual_unadopted_rate": 0.2599,
+        "pred_unadopted_rate": 0.2591,
+        "calibration_gap": -0.0007,
+        "roc_auc_c4": 0.7374,
+        "log_loss": 1.3953
+      },
+      {
+        "subgroup": "Senior (Age >= 36m)",
+        "count": 1375,
+        "actual_unadopted_rate": 0.3702,
+        "pred_unadopted_rate": 0.3507,
+        "calibration_gap": -0.0194,
+        "roc_auc_c4": 0.7625,
+        "log_loss": 1.3046
+      },
+      {
+        "subgroup": "Baby (Age <= 3m)",
+        "count": 7952,
+        "actual_unadopted_rate": 0.1846,
+        "pred_unadopted_rate": 0.1979,
+        "calibration_gap": 0.0133,
+        "roc_auc_c4": 0.7068,
+        "log_loss": 1.3942
+      },
+      {
+        "subgroup": "Injured (Health >= 2)",
+        "count": 515,
+        "actual_unadopted_rate": 0.3592,
+        "pred_unadopted_rate": 0.3199,
+        "calibration_gap": -0.0393,
+        "roc_auc_c4": 0.7335,
+        "log_loss": 1.3639
+      },
+      {
+        "subgroup": "Dark Coat (Black/Brown)",
+        "count": 11177,
+        "actual_unadopted_rate": 0.288,
+        "pred_unadopted_rate": 0.2877,
+        "calibration_gap": -0.0003,
+        "roc_auc_c4": 0.7518,
+        "log_loss": 1.3542
+      },
+      {
+        "subgroup": "No Photos (PhotoAmt == 0)",
+        "count": 341,
+        "actual_unadopted_rate": 0.6246,
+        "pred_unadopted_rate": 0.5638,
+        "calibration_gap": -0.0608,
+        "roc_auc_c4": 0.6762,
+        "log_loss": 1.1467
+      },
+      {
+        "subgroup": "Short Bio (< 30 chars)",
+        "count": 901,
+        "actual_unadopted_rate": 0.2653,
+        "pred_unadopted_rate": 0.2987,
+        "calibration_gap": 0.0334,
+        "roc_auc_c4": 0.7673,
+        "log_loss": 1.3975
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "Age",
+        "gain_pct": 19.38
+      },
+      {
+        "feature": "Breed1",
+        "gain_pct": 14.67
+      },
+      {
+        "feature": "PhotoAmt",
+        "gain_pct": 10.32
+      },
+      {
+        "feature": "desc_upper_ratio",
+        "gain_pct": 7.0
+      },
+      {
+        "feature": "desc_len",
+        "gain_pct": 5.64
+      },
+      {
+        "feature": "Sterilized",
+        "gain_pct": 4.94
+      },
+      {
+        "feature": "Quantity",
+        "gain_pct": 3.86
+      },
+      {
+        "feature": "desc_word_count",
+        "gain_pct": 3.45
+      },
+      {
+        "feature": "Breed2",
+        "gain_pct": 3.06
+      },
+      {
+        "feature": "State",
+        "gain_pct": 2.99
+      },
+      {
+        "feature": "FurLength",
+        "gain_pct": 2.41
+      },
+      {
+        "feature": "Fee",
+        "gain_pct": 2.07
+      },
+      {
+        "feature": "is_mixed_breed",
+        "gain_pct": 1.98
+      },
+      {
+        "feature": "kw_spayed",
+        "gain_pct": 1.98
+      },
+      {
+        "feature": "MaturitySize",
+        "gain_pct": 1.95
+      }
+    ],
+    "artifact": {
+      "path": "artifacts/models/adoption_urgency_model.json",
+      "size_kb": 200.5,
+      "num_trees": 700,
+      "python_export_max_raw_diff": 8.908472288737812e-07,
+      "sample_pets_exported": 24
+    }
+  },
+  "anti_abuse": {
+    "dataset": {
+      "name": "Synthetic Multi-Archetype Fundraising Session Benchmark",
+      "total_sessions": 25000,
+      "fraud_rate": 0.13,
+      "cv_scheme": "5-fold StratifiedGroupKFold by behavioral cluster_id",
+      "clearly_disclosed_synthetic": true
+    },
+    "models": [
+      {
+        "name": "Static Rate-Limit Rule",
+        "pr_auc": 0.2287,
+        "roc_auc": 0.6249,
+        "recall_at_1pct_fpr": 0.0489,
+        "f1_at_0_5": 0.1192
+      },
+      {
+        "name": "Logistic Regression",
+        "pr_auc": 0.8681,
+        "roc_auc": 0.9755,
+        "recall_at_1pct_fpr": 0.5711,
+        "f1_at_0_5": 0.788
+      },
+      {
+        "name": "Compact LightGBM (80 trees)",
+        "pr_auc": 0.8928,
+        "roc_auc": 0.9794,
+        "recall_at_1pct_fpr": 0.6486,
+        "f1_at_0_5": 0.7979
+      }
+    ],
+    "triage": {
+      "thresholds": {
+        "allow_max": 0.35,
+        "block_min": 0.7
+      },
+      "allow_count": 21567,
+      "challenge_count": 1441,
+      "block_count": 1992,
+      "confusion_matrix_block_0_70": [
+        [
+          21612,
+          138
+        ],
+        [
+          1396,
+          1854
+        ]
+      ],
+      "viral_legit_false_block_rule_pct": 16.8,
+      "viral_legit_false_block_lgb_pct": 10.32
+    },
+    "budget_simulation_per_10k_actions": {
+      "match_per_action_usd": 0.5,
+      "total_fraud_exposure_usd": 650.0,
+      "leaked_static_rule_usd": 606.0,
+      "leaked_lgb_block_only_usd": 279.2,
+      "leaked_lgb_block_plus_challenge_usd": 108.8,
+      "saved_vs_no_filter_usd": 541.2,
+      "saved_vs_static_rule_usd": 497.2
+    },
+    "by_archetype": {
+      "legitimate": {
+        "count": 20500,
+        "is_fraud": 0,
+        "mean_score": 0.0304,
+        "allow_pct": 99.2,
+        "challenge_pct": 0.8,
+        "block_pct": 0.0
+      },
+      "photo_farmer": {
+        "count": 625,
+        "is_fraud": 1,
+        "mean_score": 0.4632,
+        "allow_pct": 41.8,
+        "challenge_pct": 29.6,
+        "block_pct": 28.6
+      },
+      "viral_legit": {
+        "count": 1250,
+        "is_fraud": 0,
+        "mean_score": 0.3521,
+        "allow_pct": 55.6,
+        "challenge_pct": 34.1,
+        "block_pct": 10.3
+      },
+      "click_farm": {
+        "count": 1250,
+        "is_fraud": 1,
+        "mean_score": 0.7358,
+        "allow_pct": 10.6,
+        "challenge_pct": 21.8,
+        "block_pct": 67.6
+      },
+      "subnet_bot": {
+        "count": 750,
+        "is_fraud": 1,
+        "mean_score": 0.7749,
+        "allow_pct": 3.5,
+        "challenge_pct": 23.1,
+        "block_pct": 73.5
+      },
+      "referral_ring": {
+        "count": 625,
+        "is_fraud": 1,
+        "mean_score": 0.5971,
+        "allow_pct": 19.8,
+        "challenge_pct": 35.5,
+        "block_pct": 44.6
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "subnet_fanout_1h",
+        "gain_pct": 40.93
+      },
+      {
+        "feature": "referral_reciprocity_ratio",
+        "gain_pct": 13.94
+      },
+      {
+        "feature": "photo_phash_dup_count",
+        "gain_pct": 11.93
+      },
+      {
+        "feature": "account_age_days",
+        "gain_pct": 7.7
+      },
+      {
+        "feature": "campaign_concentration",
+        "gain_pct": 6.33
+      },
+      {
+        "feature": "median_dwell_sec",
+        "gain_pct": 4.59
+      },
+      {
+        "feature": "pointer_jitter_score",
+        "gain_pct": 3.32
+      },
+      {
+        "feature": "scroll_depth_pct",
+        "gain_pct": 2.51
+      },
+      {
+        "feature": "checkout_abandon_ratio",
+        "gain_pct": 2.37
+      },
+      {
+        "feature": "hour_burst_zscore",
+        "gain_pct": 2.22
+      },
+      {
+        "feature": "interaction_entropy",
+        "gain_pct": 2.15
+      },
+      {
+        "feature": "events_per_min_ip",
+        "gain_pct": 0.85
+      },
+      {
+        "feature": "viewport_anomaly",
+        "gain_pct": 0.84
+      },
+      {
+        "feature": "events_per_hour_device",
+        "gain_pct": 0.34
+      }
+    ],
+    "artifact": {
+      "path": "artifacts/models/anti_abuse_model.json",
+      "size_kb": 27.7,
+      "python_export_max_raw_diff": 4.444524366320479e-07
+    }
+  },
+  "unit_economics": {
+    "mau_basis": 1000,
+    "hosting_cdn_usd": 0.0,
+    "domain_amortized_usd": 0.2,
+    "ml_inference_usd": 0.0,
+    "infra_cost_per_1k_mau_usd": 0.2,
+    "payment_processing_fees_usd": 8.75,
+    "total_cost_per_1k_mau_usd": 8.95,
+    "direct_donations_usd": 350.0,
+    "sponsor_match_usd": 150.0,
+    "gross_raised_per_1k_mau_usd": 500.0,
+    "net_to_animals_usd": 491.05,
+    "roi_multiple_vs_infra": 2500.0,
+    "net_margin_pct": 98.2,
+    "assumptions": {
+      "studio_conversion_pct": 4.5,
+      "radar_conversion_pct": 2.5,
+      "avg_donation_usd": 5.0,
+      "payment_fee_pct": 2.5,
+      "sponsor_match_per_verified_action_usd": 0.1,
+      "verified_actions_per_mau": 1.5
+    },
+    "cost_comparison_vs_cloud_llm": [
+      {
+        "architecture": "FurFund AI (Static + Browser ONNX/TS)",
+        "cost_per_1k_mau_usd": 0.2
+      },
+      {
+        "architecture": "Serverless CPU Vision API",
+        "cost_per_1k_mau_usd": 14.5
+      },
+      {
+        "architecture": "GPU Container (Always-on T4)",
+        "cost_per_1k_mau_usd": 65.0
+      },
+      {
+        "architecture": "Commercial VLM API Chain",
+        "cost_per_1k_mau_usd": 120.0
+      }
+    ]
+  },
+  "bundle_sizes": {
+    "pawpularity_onnx_mb": 15.33,
+    "adoption_json_kb": 200.5,
+    "anti_abuse_json_kb": 27.7
+  }
+}

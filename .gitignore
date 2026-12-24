@@ -1,0 +1,10 @@
+data/
+web/node_modules/
+web/dist/
+artifacts/*.npy
+artifacts/*.npz
+artifacts/models/pawpularity_multitask.onnx
+artifacts/writeup_facts.txt
+__pycache__/
+*.pyc
+.DS_Store

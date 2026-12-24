@@ -1,0 +1,44 @@
+[
+  {
+    "id": "c9bd7f7c498a5189bae9eab446cd8e01",
+    "label": "Needs Lighting",
+    "image": "./samples/studio_01.jpg",
+    "true_pawpularity": 49,
+    "oof_pred": 28.0
+  },
+  {
+    "id": "44813848352d5b86ac6d854c278c5200",
+    "label": "Busy Background",
+    "image": "./samples/studio_02.jpg",
+    "true_pawpularity": 25,
+    "oof_pred": 31.7
+  },
+  {
+    "id": "84476a02a8d1a4e7457b7883dd01aac8",
+    "label": "Good Frame",
+    "image": "./samples/studio_03.jpg",
+    "true_pawpularity": 3,
+    "oof_pred": 35.9
+  },
+  {
+    "id": "a9894c929d59280628d3f80a464eeb91",
+    "label": "Friendly Close-Up",
+    "image": "./samples/studio_04.jpg",
+    "true_pawpularity": 23,
+    "oof_pred": 38.8
+  },
+  {
+    "id": "1852e2c29997864c23e033987bc9339b",
+    "label": "High Appeal",
+    "image": "./samples/studio_05.jpg",
+    "true_pawpularity": 68,
+    "oof_pred": 44.8
+  },
+  {
+    "id": "347a40b5f8c7be6fce1ede1311fe94fa",
+    "label": "Top Performer",
+    "image": "./samples/studio_06.jpg",
+    "true_pawpularity": 75,
+    "oof_pred": 52.3
+  }
+]

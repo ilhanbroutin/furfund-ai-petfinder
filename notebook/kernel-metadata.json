@@ -1,0 +1,24 @@
+{
+  "id": "ilhanbroutin/furfund-ai-petfinder-fundraising-ml",
+  "title": "FurFund AI: Zero-Server Pet Fundraising ML System",
+  "code_file": "furfund_ai_training_and_validation.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "animals",
+    "computer vision",
+    "lightgbm",
+    "onnx",
+    "crowdfunding"
+  ],
+  "competition_sources": [
+    "petfinder-ai-fur-good"
+  ],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
