@@ -98,4 +98,4 @@ Under conservative assumptions (`4.5%` Studio conversion + `2.5%` Radar conversi
 - **Live Working Demo:** https://ilhanbroutin.github.io/furfund-ai-petfinder/
 - **Public GitHub Repository:** https://github.com/ilhanbroutin/furfund-ai-petfinder
 - **Reproducible Kaggle Notebook:** https://www.kaggle.com/code/ilhanbroutin/furfund-ai-zero-server-pet-fundraising-ml-system
-- **Walkthrough Demo Video (≤3 min):** `[YOUTUBE DEMO VIDEO <=3 MIN]`
+- **Walkthrough Demo Video (≤3 min):** https://youtu.be/wZO41n6BnPE
