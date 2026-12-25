@@ -8,3 +8,5 @@ artifacts/writeup_facts.txt
 __pycache__/
 *.pyc
 .DS_Store
+submission/*.mp4
+submission/video_tmp/
