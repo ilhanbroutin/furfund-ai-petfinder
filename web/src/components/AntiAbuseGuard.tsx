@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ShieldCheck, ShieldX, AlertOctagon, RotateCcw, Users } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import {
   SessionTelemetry,
   TRAFFIC_PRESETS,
@@ -14,14 +14,14 @@ interface Props {
 }
 
 const SLIDERS: { key: keyof SessionTelemetry; label: string; min: number; max: number; step: number; unit?: string }[] = [
-  { key: 'events_per_min_ip', label: 'IP Events / min', min: 0.1, max: 30, step: 0.1 },
-  { key: 'events_per_hour_device', label: 'Device Events / hr', min: 0.2, max: 60, step: 0.5 },
-  { key: 'median_dwell_sec', label: 'Median Dwell Time', min: 0.5, max: 120, step: 0.5, unit: 's' },
-  { key: 'photo_phash_dup_count', label: 'Duplicate Photo pHash', min: 0, max: 12, step: 1 },
-  { key: 'referral_reciprocity_ratio', label: 'Referral Reciprocity', min: 0, max: 1, step: 0.02 },
-  { key: 'subnet_fanout_1h', label: 'Subnet Fan-out (1h)', min: 0, max: 40, step: 1 },
-  { key: 'scroll_depth_pct', label: 'Scroll Depth', min: 0, max: 100, step: 1, unit: '%' },
-  { key: 'pointer_jitter_score', label: 'Human Pointer Jitter', min: 0, max: 1, step: 0.02 },
+  { key: 'events_per_min_ip', label: 'IP events per minute', min: 0.1, max: 30, step: 0.1 },
+  { key: 'events_per_hour_device', label: 'Device events per hour', min: 0.2, max: 60, step: 0.5 },
+  { key: 'median_dwell_sec', label: 'Median dwell time', min: 0.5, max: 120, step: 0.5, unit: ' s' },
+  { key: 'photo_phash_dup_count', label: 'Duplicate photo matches', min: 0, max: 12, step: 1 },
+  { key: 'referral_reciprocity_ratio', label: 'Mutual referral ratio', min: 0, max: 1, step: 0.02 },
+  { key: 'subnet_fanout_1h', label: 'Subnet devices per hour', min: 0, max: 40, step: 1 },
+  { key: 'scroll_depth_pct', label: 'Scroll depth', min: 0, max: 100, step: 1, unit: '%' },
+  { key: 'pointer_jitter_score', label: 'Pointer movement variance', min: 0, max: 1, step: 0.02 },
 ];
 
 export const AntiAbuseGuard: React.FC<Props> = ({ model, metrics }) => {
@@ -42,69 +42,68 @@ export const AntiAbuseGuard: React.FC<Props> = ({ model, metrics }) => {
 
   const budgetSim = metrics?.anti_abuse.budget_simulation_per_10k_actions;
 
+  const decisionStyle = (decision: string) => {
+    if (decision === 'ALLOW') return 'border-forest text-forest bg-forest-soft/50';
+    if (decision === 'CHALLENGE') return 'border-marigold text-marigold bg-marigold-soft/60';
+    return 'border-crimson text-crimson bg-crimson-soft/50';
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="card p-5 bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white border-0">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-200">
-          <Users className="h-3.5 w-3.5" /> Community Engagement • Synthetic 25,000-Session Benchmark
-        </div>
-        <h2 className="mt-1 text-2xl font-extrabold">Sponsor Match &amp; Anti-Abuse Guard</h2>
-        <p className="mt-1 max-w-3xl text-sm text-slate-200">
-          Protects corporate sponsor matching pools from click-farms, duplicate photo farmers, and referral rings—while
-          keeping <strong>legitimate viral creator bursts</strong> eligible to unlock rescue funding.
+    <div className="space-y-10">
+      <div className="border-b border-rule pb-6 max-w-[68ch]">
+        <h1 className="text-3xl sm:text-4xl font-bold leading-tight text-ink">
+          Protect matching pools without blocking real supporters
+        </h1>
+        <p className="mt-2 text-base text-muted leading-relaxed">
+          Trained on 25,000 synthetic fundraising sessions, this filter stops click farms, duplicate photo uploads,
+          and referral rings while letting genuine viral spikes unlock corporate matching funds.
         </p>
       </div>
 
-      {/* Presets */}
-      <div className="card p-4">
-        <div className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3">
-          Test Live Traffic Archetypes (Instant Pure-TS LightGBM Scoring)
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-          {TRAFFIC_PRESETS.map((p) => {
-            const tagCls =
-              p.tag === 'SAFE'
-                ? 'bg-brand-100 text-brand-800'
-                : p.tag === 'HARD NEG'
-                  ? 'bg-sky-100 text-sky-800'
-                  : 'bg-red-100 text-red-700';
-            return (
-              <button
-                key={p.id}
-                onClick={() => applyPreset(p.id)}
-                data-testid={`preset-${p.id}`}
-                className={`rounded-xl border p-3 text-left transition ${
-                  activePreset === p.id
-                    ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-500/20'
-                    : 'border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <span className={`inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold ${tagCls}`}>
-                  {p.tag}
+      {/* Scenario tabs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-b border-rule divide-y sm:divide-y-0 sm:divide-x divide-rule">
+        {TRAFFIC_PRESETS.map((p) => {
+          const active = activePreset === p.id;
+          return (
+            <button
+              key={p.id}
+              onClick={() => applyPreset(p.id)}
+              data-testid={`preset-${p.id}`}
+              className={`p-4 text-left transition-colors ${
+                active ? 'bg-cobalt-soft/65' : 'bg-paper hover:bg-tint'
+              }`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className={`text-sm font-bold ${active ? 'text-cobalt' : 'text-ink'}`}>
+                  {p.name}
                 </span>
-                <div className="mt-1.5 text-sm font-bold text-slate-900">{p.name}</div>
-                <div className="mt-0.5 text-[11px] text-slate-500 line-clamp-2">{p.desc}</div>
-              </button>
-            );
-          })}
-        </div>
+              </div>
+              <p className="mt-1 text-xs text-muted leading-snug">{p.desc}</p>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Sliders */}
-        <div className="lg:col-span-7 card p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900">Session Telemetry Controls</h3>
-            <button onClick={() => applyPreset(activePreset)} className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1">
-              <RotateCcw className="h-3.5 w-3.5" /> Reset Preset
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Telemetry controls */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="flex items-baseline justify-between border-b border-rule pb-2">
+            <h2 className="text-lg font-bold text-ink">Session signals</h2>
+            <button
+              onClick={() => applyPreset(activePreset)}
+              className="text-xs font-semibold text-muted hover:text-ink inline-flex items-center gap-1"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset scenario
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
             {SLIDERS.map((s) => (
-              <div key={s.key} className="space-y-1">
+              <div key={s.key} className="space-y-2">
                 <div className="flex justify-between text-xs">
-                  <span className="font-semibold text-slate-700">{s.label}</span>
-                  <span className="font-bold text-brand-800">
+                  <span className="font-medium text-ink">{s.label}</span>
+                  <span className="font-semibold text-cobalt tabular">
                     {telemetry[s.key]}
                     {s.unit ?? ''}
                   </span>
@@ -116,131 +115,121 @@ export const AntiAbuseGuard: React.FC<Props> = ({ model, metrics }) => {
                   step={s.step}
                   value={telemetry[s.key]}
                   onChange={(e) => setTelemetry({ ...telemetry, [s.key]: Number(e.target.value) })}
-                  className="w-full accent-brand-700"
+                  className="studio-range"
                 />
               </div>
             ))}
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs">
-            <label className="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+          <div className="pt-4 border-t border-rule flex flex-wrap items-center gap-6 text-sm">
+            <label className="flex items-center gap-2 font-medium text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={telemetry.viewport_anomaly === 1}
                 onChange={(e) => setTelemetry({ ...telemetry, viewport_anomaly: e.target.checked ? 1 : 0 })}
-                className="rounded accent-brand-700"
+                className="h-4 w-4 accent-cobalt"
               />
-              Headless / abnormal viewport flag
+              Abnormal headless viewport
             </label>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-700">Account age (days):</span>
+              <label htmlFor="ab-age" className="font-medium text-ink">Account age (days)</label>
               <input
+                id="ab-age"
                 type="number"
                 min={0}
                 max={2000}
                 value={telemetry.account_age_days}
                 onChange={(e) => setTelemetry({ ...telemetry, account_age_days: Number(e.target.value) })}
-                className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                className="field w-24 py-1.5 tabular"
               />
             </div>
           </div>
         </div>
 
-        {/* Decision Card */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="card p-5">
-            {assessment ? (
-              <>
-                <div
-                  className={`rounded-2xl p-4 flex items-center gap-3.5 border ${
-                    assessment.decision === 'ALLOW'
-                      ? 'bg-brand-50 border-brand-200 text-brand-900'
-                      : assessment.decision === 'CHALLENGE'
-                        ? 'bg-amber-50 border-amber-200 text-amber-900'
-                        : 'bg-red-50 border-red-200 text-red-900'
-                  }`}
-                >
-                  {assessment.decision === 'ALLOW' ? (
-                    <ShieldCheck className="h-10 w-10 text-brand-700 shrink-0" />
-                  ) : assessment.decision === 'CHALLENGE' ? (
-                    <AlertOctagon className="h-10 w-10 text-amber-600 shrink-0" />
-                  ) : (
-                    <ShieldX className="h-10 w-10 text-red-600 shrink-0" />
-                  )}
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider opacity-75">Gate Decision</div>
-                    <div className="text-3xl font-extrabold" data-testid="abuse-decision">
-                      {assessment.decision}
-                    </div>
-                    <div className="text-xs font-medium">
-                      Abuse Risk: <strong data-testid="abuse-risk-pct">{assessment.riskPct.toFixed(1)}%</strong> ·{' '}
-                      {assessment.sponsorMatchEligible ? 'Eligible for $0.50 sponsor match' : 'Sponsor match held / paused'}
-                    </div>
-                  </div>
-                </div>
+        {/* Decision ledger */}
+        <div className="lg:col-span-5 space-y-6">
+          {assessment ? (
+            <div className={`border-l-4 p-6 border ${decisionStyle(assessment.decision)}`}>
+              <span className="text-xs font-semibold text-ink/70 block">Sponsor gate decision</span>
+              <div
+                className="font-display text-4xl font-extrabold tracking-tight mt-1"
+                data-testid="abuse-decision"
+              >
+                {assessment.decision}
+              </div>
+              <p className="mt-1.5 text-sm text-ink tabular">
+                Abuse probability: <strong data-testid="abuse-risk-pct">{assessment.riskPct.toFixed(1)}%</strong>
+              </p>
+              <p className="mt-1 text-xs text-ink/80">
+                {assessment.sponsorMatchEligible
+                  ? 'Qualifies for the $0.50 corporate sponsor match.'
+                  : 'Sponsor match is held until the session passes review.'}
+              </p>
 
-                {/* Risk meter */}
-                <div className="mt-4">
-                  <div className="h-3 rounded-full bg-slate-100 overflow-hidden relative">
-                    <div
-                      className={`h-full transition-all duration-300 ${
-                        assessment.decision === 'ALLOW'
-                          ? 'bg-brand-600'
-                          : assessment.decision === 'CHALLENGE'
-                            ? 'bg-amber-500'
-                            : 'bg-red-600'
-                      }`}
-                      style={{ width: `${Math.min(100, Math.max(2, assessment.riskPct))}%` }}
-                    />
-                  </div>
-                  <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-400">
-                    <span>0% ALLOW</span>
-                    <span>35% CHALLENGE</span>
-                    <span>70% BLOCK</span>
-                    <span>100%</span>
-                  </div>
+              {/* Threshold scale */}
+              <div className="mt-5">
+                <div className="h-2 bg-paper overflow-hidden rounded-[2px]">
+                  <div
+                    className={`h-full transition-all duration-200 ${
+                      assessment.decision === 'ALLOW'
+                        ? 'bg-forest'
+                        : assessment.decision === 'CHALLENGE'
+                          ? 'bg-marigold'
+                          : 'bg-crimson'
+                    }`}
+                    style={{ width: `${Math.min(100, Math.max(2, assessment.riskPct))}%` }}
+                  />
                 </div>
+                <div className="mt-1.5 flex justify-between text-[11px] text-ink/70 tabular">
+                  <span>0% allow</span>
+                  <span>35% review</span>
+                  <span>70% block</span>
+                  <span>100%</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="py-12 text-center text-sm text-muted">Loading filter model</p>
+          )}
 
-                {/* Top triggers */}
-                <div className="mt-4">
-                  <div className="label-text mb-2">Top Telemetry Contributions</div>
-                  <div className="space-y-1.5">
-                    {assessment.triggers.map((tr) => (
-                      <div key={tr.feature} className="flex items-center justify-between text-xs rounded-lg bg-slate-50 px-3 py-1.5">
-                        <span className="font-medium text-slate-700">{tr.label}</span>
-                        <span className={`font-bold ${tr.direction === 'risk' ? 'text-red-600' : 'text-brand-700'}`}>
-                          {tr.direction === 'risk' ? '↑ Risk' : '↓ Safe'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="py-12 text-center text-sm text-slate-400">Loading anti-abuse model…</div>
-            )}
-          </div>
+          {assessment && (
+            <div>
+              <h3 className="text-sm font-bold text-ink border-b border-rule pb-2 mb-2">
+                Top contributing signals
+              </h3>
+              <ul className="divide-y divide-rule/70 text-xs">
+                {assessment.triggers.map((tr) => (
+                  <li key={tr.feature} className="py-2 flex items-center justify-between">
+                    <span className="text-ink">{tr.label}</span>
+                    <span className={tr.direction === 'risk' ? 'font-semibold text-crimson' : 'font-semibold text-forest'}>
+                      {tr.direction === 'risk' ? 'Pushes toward block' : 'Looks human'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {budgetSim && (
-            <div className="card p-5 bg-brand-50/50 border-brand-200/80">
-              <div className="text-xs font-bold uppercase tracking-wide text-brand-800">
-                Simulated Sponsor Pool Saved (per 10,000 Actions)
+            <div className="border-t border-rule pt-4 space-y-2 text-xs">
+              <h3 className="text-sm font-bold text-ink">
+                Simulated savings per 10,000 matched actions
+              </h3>
+              <div className="flex justify-between">
+                <span className="text-muted">Saved compared with no filter</span>
+                <span className="font-bold text-ink tabular">${budgetSim.saved_vs_no_filter_usd.toFixed(2)}</span>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-3 text-center">
-                <div className="rounded-xl bg-white border border-slate-200 p-3">
-                  <div className="text-[11px] text-slate-500">Saved vs No Filter</div>
-                  <div className="text-xl font-extrabold text-brand-700">${budgetSim.saved_vs_no_filter_usd.toFixed(0)}</div>
-                </div>
-                <div className="rounded-xl bg-white border border-slate-200 p-3">
-                  <div className="text-[11px] text-slate-500">Saved vs Static Rule</div>
-                  <div className="text-xl font-extrabold text-warm-600">${budgetSim.saved_vs_static_rule_usd.toFixed(0)}</div>
-                </div>
+              <div className="flex justify-between">
+                <span className="text-muted">Saved compared with static rate limit</span>
+                <span className="font-bold text-cobalt tabular">${budgetSim.saved_vs_static_rule_usd.toFixed(2)}</span>
               </div>
-              <p className="mt-2 text-[11px] text-slate-600">
-                At <strong>$0.50/action</strong> match: viral legit false-blocks drop from{' '}
-                <strong>{metrics?.anti_abuse.triage.viral_legit_false_block_rule_pct}%</strong> (static rule) to{' '}
-                <strong>{metrics?.anti_abuse.triage.viral_legit_false_block_lgb_pct}%</strong> (LightGBM).
-              </p>
+              <div className="flex justify-between">
+                <span className="text-muted">False blocks on viral legitimate bursts</span>
+                <span className="font-semibold text-ink tabular">
+                  {metrics?.anti_abuse.triage.viral_legit_false_block_rule_pct}% down to{' '}
+                  {metrics?.anti_abuse.triage.viral_legit_false_block_lgb_pct}%
+                </span>
+              </div>
             </div>
           )}
         </div>

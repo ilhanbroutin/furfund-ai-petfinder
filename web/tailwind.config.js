@@ -4,26 +4,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          500: '#14b8a6',
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
+        paper: '#FFFFFF',
+        tint: '#F2F5F7',
+        rule: '#D8E0E6',
+        ink: '#16202A',
+        muted: '#526273',
+        cobalt: {
+          DEFAULT: '#1B4FD8',
+          hover: '#1640B0',
+          soft: '#EEF3FF',
         },
-        warm: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
+        marigold: {
+          DEFAULT: '#D97706',
+          hover: '#B45309',
+          soft: '#FEF3C7',
+        },
+        crimson: {
+          DEFAULT: '#C81E1E',
+          soft: '#FEE2E2',
+        },
+        forest: {
+          DEFAULT: '#166534',
+          soft: '#DCFCE7',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      borderRadius: {
+        md: '6px',
+        lg: '8px',
       },
     },
   },

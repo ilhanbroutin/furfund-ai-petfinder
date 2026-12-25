@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, CreditCard, ShieldCheck, Smartphone, X, Sparkles } from 'lucide-react';
+import { Check, CreditCard, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { DonationIntent } from '../types';
 
 interface Props {
@@ -11,8 +11,8 @@ interface Props {
 const AMOUNTS_RM = [10, 20, 45, 100];
 const METHODS = [
   { id: 'DuitNow QR', label: 'DuitNow QR', icon: Smartphone },
-  { id: 'FPX Online Banking', label: 'FPX Banking', icon: ShieldCheck },
-  { id: 'Card (Sandbox)', label: 'Debit / Credit', icon: CreditCard },
+  { id: 'FPX Online Banking', label: 'FPX banking', icon: ShieldCheck },
+  { id: 'Card (Sandbox)', label: 'Debit or credit', icon: CreditCard },
 ];
 
 export const SimulatedCheckoutModal: React.FC<Props> = ({ intent, onClose, onSimulatedSuccess }) => {
@@ -40,83 +40,87 @@ export const SimulatedCheckoutModal: React.FC<Props> = ({ intent, onClose, onSim
       setProcessing(false);
       setDone(true);
       onSimulatedSuccess(amountRm, method, intent);
-    }, 650);
+    }, 600);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="relative w-full max-w-md bg-paper border border-rule p-6 shadow-xl rounded-md">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          className="absolute right-4 top-4 p-1.5 text-muted hover:text-ink"
           aria-label="Close checkout"
         >
           <X className="h-5 w-5" />
         </button>
 
         {done ? (
-          <div className="py-4 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-              <CheckCircle2 className="h-8 w-8" />
+          <div className="py-3 space-y-4">
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-forest-soft text-forest">
+              <Check className="h-6 w-6" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900">Simulated Pledge Complete!</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              <strong>RM {amountRm}</strong> (${usd}) + <strong>RM {sponsorBonusRm}</strong> matched sponsor bonus
-              pledged to <strong>{intent.petName}</strong> via {method}.
+            <h3 className="text-2xl font-bold text-ink">Test donation recorded</h3>
+            <p className="text-sm text-muted leading-relaxed">
+              RM {amountRm} (${usd}) plus a RM {sponsorBonusRm} simulated sponsor match logged for{' '}
+              <strong className="text-ink">{intent.petName}</strong> via {method}.
             </p>
-            <div className="mt-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
-              Sandbox demo only — no real money was charged. In production, funds settle directly to PetFinder.my / verified shelter escrow.
-            </div>
+            <p className="border-l-4 border-marigold bg-marigold-soft/45 px-3 py-2 text-xs text-ink">
+              Sandbox mode only. No money was charged. Live deployment connects directly to PetFinder.my&apos;s payment gateway.
+            </p>
             {intent.source === 'studio_card' && (
-              <p className="mt-3 text-sm font-semibold text-brand-700 flex items-center justify-center gap-1.5">
-                <Sparkles className="h-4 w-4" /> Your HD Supporter Card is now unlocked for download!
+              <p className="text-sm font-semibold text-cobalt">
+                Your clean 1080×1350 HD supporter card is ready to download.
               </p>
             )}
-            <button onClick={onClose} className="btn-primary mt-5 w-full">
-              Return to App
+            <button onClick={onClose} className="btn-cobalt w-full py-2.5">
+              Done
             </button>
           </div>
         ) : (
-          <>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-              SIMULATED CHECKOUT • NO REAL CHARGE
+          <div className="space-y-5">
+            <div>
+              <span className="text-xs font-semibold text-marigold block">Sandbox checkout, no real charge</span>
+              <h3 className="text-2xl font-bold text-ink mt-1">Complete test donation</h3>
+              <p className="mt-1 text-sm text-muted">{intent.description}</p>
             </div>
-            <h3 className="mt-2 text-xl font-bold text-slate-900">Complete Your FurFund Pledge</h3>
-            <p className="mt-1 text-sm text-slate-600">{intent.description}</p>
 
-            <div className="mt-4">
-              <div className="label-text">Select Amount (MYR)</div>
+            <div>
+              <span className="field-label">Amount (MYR)</span>
               <div className="grid grid-cols-4 gap-2">
                 {AMOUNTS_RM.map((amt) => (
                   <button
                     key={amt}
                     onClick={() => setAmountRm(amt)}
-                    className={`rounded-xl border py-2 text-sm font-bold transition ${
+                    className={`rounded-md border py-2 text-sm font-semibold tabular transition-colors ${
                       amountRm === amt
-                        ? 'border-brand-600 bg-brand-50 text-brand-800 ring-2 ring-brand-500/20'
-                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'border-cobalt bg-cobalt-soft text-cobalt'
+                        : 'border-rule text-ink hover:bg-tint'
                     }`}
                   >
                     RM {amt}
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-xs text-slate-500">
-                ≈ ${usd} USD · Verified session qualifies for <strong>+RM {sponsorBonusRm}</strong> simulated sponsor match
+              <p className="mt-1.5 text-xs text-muted tabular">
+                About ${usd} USD. Verified session adds RM {sponsorBonusRm} from the test sponsor pool.
               </p>
             </div>
 
-            <div className="mt-4">
-              <div className="label-text">Payment Rail (Simulated)</div>
+            <div>
+              <span className="field-label">Payment method (simulated)</span>
               <div className="grid grid-cols-3 gap-2">
                 {METHODS.map(({ id, label, icon: Icon }) => (
                   <button
                     key={id}
                     onClick={() => setMethod(id)}
-                    className={`flex flex-col items-center gap-1 rounded-xl border p-2.5 text-xs font-semibold transition ${
+                    className={`flex flex-col items-center gap-1.5 rounded-md border p-2.5 text-xs font-medium transition-colors ${
                       method === id
-                        ? 'border-brand-600 bg-brand-50 text-brand-800'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        ? 'border-cobalt bg-cobalt-soft text-cobalt'
+                        : 'border-rule text-muted hover:text-ink hover:bg-tint'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -126,29 +130,29 @@ export const SimulatedCheckoutModal: React.FC<Props> = ({ intent, onClose, onSim
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 space-y-1">
+            <div className="border-t border-b border-rule py-3 text-xs space-y-1.5">
               <div className="flex justify-between">
-                <span>Pledge to {intent.petName}</span>
-                <span className="font-semibold text-slate-900">RM {amountRm}.00</span>
+                <span className="text-muted">Pledge to {intent.petName}</span>
+                <span className="font-semibold text-ink tabular">RM {amountRm}.00</span>
               </div>
               <div className="flex justify-between">
-                <span>Sponsor match (Anti-Abuse verified)</span>
-                <span className="font-semibold text-brand-700">+RM {sponsorBonusRm}.00</span>
+                <span className="text-muted">Sponsor match (verified)</span>
+                <span className="font-semibold text-cobalt tabular">+RM {sponsorBonusRm}.00</span>
               </div>
-              <div className="flex justify-between border-t border-slate-200 pt-1 font-bold text-slate-900">
-                <span>Total Impact</span>
-                <span>RM {amountRm + sponsorBonusRm}.00</span>
+              <div className="flex justify-between pt-1 text-sm font-bold text-ink">
+                <span>Total impact</span>
+                <span className="tabular">RM {amountRm + sponsorBonusRm}.00</span>
               </div>
             </div>
 
             <button
               onClick={handlePay}
               disabled={processing}
-              className="btn-warm mt-5 w-full py-3 text-sm"
+              className="btn-marigold w-full py-3"
             >
-              {processing ? 'Processing simulated pledge…' : `Confirm Simulated Pledge (RM ${amountRm})`}
+              {processing ? 'Recording test donation' : `Complete test donation (RM ${amountRm})`}
             </button>
-          </>
+          </div>
         )}
       </div>
     </div>

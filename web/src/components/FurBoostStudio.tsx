@@ -1,15 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Camera,
   Check,
   Download,
-  Heart,
   Loader2,
-  Sparkles,
   Upload,
-  Wand2,
+  Crop,
   AlertCircle,
-  Cpu,
 } from 'lucide-react';
 import {
   CropCandidateResult,
@@ -62,7 +58,7 @@ export const FurBoostStudio: React.FC<Props> = ({ studioSamples, pairedRescue, o
       img.crossOrigin = 'anonymous';
       await new Promise<void>((resolve, reject) => {
         img.onload = () => resolve();
-        img.onerror = () => reject(new Error('Could not decode image'));
+        img.onerror = () => reject(new Error('Could not decode that image file. Try a standard JPG or PNG photo.'));
         img.src = url;
       });
       imgElRef.current = img;
@@ -76,14 +72,14 @@ export const FurBoostStudio: React.FC<Props> = ({ studioSamples, pairedRescue, o
         petName,
         pawpularityScore: res.score,
         liftDelta: 0,
-        pairedRescueName: pairedRescue?.name ?? 'Kopi (SPCA Selangor)',
+        pairedRescueName: pairedRescue?.name ?? 'Kopi',
         donationRm: 20,
         unlocked: false,
       });
       setCardUrl(preview);
     } catch (err) {
       setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'ONNX inference failed');
+      setErrorMsg(err instanceof Error ? err.message : 'The vision model failed to load in this browser.');
     }
   };
 
@@ -98,7 +94,7 @@ export const FurBoostStudio: React.FC<Props> = ({ studioSamples, pairedRescue, o
       petName,
       pawpularityScore: activeScore,
       liftDelta: delta,
-      pairedRescueName: pairedRescue?.name ?? 'Urgent Rescue Pet',
+      pairedRescueName: pairedRescue?.name ?? 'Kopi',
       donationRm: 20,
       unlocked: cardUnlocked,
     })
@@ -108,8 +104,7 @@ export const FurBoostStudio: React.FC<Props> = ({ studioSamples, pairedRescue, o
 
   const handleFileUpload = (file: File | undefined) => {
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    loadAndScore(url);
+    loadAndScore(URL.createObjectURL(file));
   };
 
   const handleAutoCrop = async () => {
@@ -121,16 +116,16 @@ export const FurBoostStudio: React.FC<Props> = ({ studioSamples, pairedRescue, o
       setStatus('ready');
     } catch (err) {
       setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'Optimization failed');
+      setErrorMsg(err instanceof Error ? err.message : 'Crop testing failed. Try uploading a larger photo.');
     }
   };
 
   const handleUnlockCheckout = () => {
     onRequestCheckout({
       source: 'studio_card',
-      petName: pairedRescue?.name ?? 'Urgent Rescue Pet',
+      petName: pairedRescue?.name ?? 'a shelter pet',
       amountRm: 20,
-      description: `Unlock your watermark-free HD Pawpularity Card for "${petName}" while funding care for ${pairedRescue?.name ?? 'a high-risk shelter pet'}.`,
+      description: `Unlocks the clean 1080×1350 supporter card for ${petName || 'your pet'} and logs a test pledge for ${pairedRescue?.name ?? 'a shelter pet'}.`,
       onComplete: () => setCardUnlocked(true),
     });
   };
@@ -139,301 +134,380 @@ export const FurBoostStudio: React.FC<Props> = ({ studioSamples, pairedRescue, o
     if (!cardUrl) return;
     const a = document.createElement('a');
     a.href = cardUrl;
-    a.download = `furfund-card-${(petName || 'pet').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    a.download = `furfund-print-${(petName || 'pet').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
     a.click();
   };
 
+  const activeScore = result ? (cropRun ? cropRun.best.score : result.score) : null;
+
   return (
-    <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="card p-5 bg-gradient-to-r from-brand-50 via-white to-warm-50 border-brand-200/70">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-700">
-              <Cpu className="h-3.5 w-3.5" /> In-Browser ONNX Vision Model • $0.00 Server Cost
-            </div>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-900">FurBoost Photo Studio</h2>
-            <p className="mt-1 max-w-2xl text-sm text-slate-600">
-              Upload any pet photo to run our EfficientNet-B0 multi-task model directly in your browser. Optimize framing
-              with <strong>6-candidate AI Auto-Crop</strong>, then unlock an HD supporter card paired with an urgent rescue pet.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => handleFileUpload(e.target.files?.[0])}
-            />
-            <button onClick={() => fileInputRef.current?.click()} className="btn-primary">
-              <Upload className="h-4 w-4" /> Upload Fresh Photo
-            </button>
-          </div>
+    <div className="space-y-10">
+      {/* Intro heading + actions — clean editorial left-alignment, zero gradient banner */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-rule pb-6">
+        <div className="max-w-[64ch]">
+          <h1 className="text-3xl sm:text-4xl font-bold leading-tight text-ink">
+            Turn a better pet photo into shelter funding
+          </h1>
+          <p className="mt-2 text-base text-muted leading-relaxed">
+            Score any photo privately in your browser, test six crops to find the strongest frame,
+            and unlock a clean print card paired with a shelter animal waiting for care.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handleFileUpload(e.target.files?.[0])}
+          />
+          <button onClick={() => fileInputRef.current?.click()} className="btn-outline">
+            <Upload className="h-4 w-4" />
+            Upload a pet photo
+          </button>
+          <button
+            onClick={handleAutoCrop}
+            disabled={status !== 'ready' || !imgElRef.current}
+            className="btn-cobalt"
+            data-testid="btn-auto-crop"
+          >
+            {status === 'optimizing' ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Testing six crops
+              </>
+            ) : (
+              <>
+                <Crop className="h-4 w-4" />
+                Find best crop
+              </>
+            )}
+          </button>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 shrink-0" /> {errorMsg}
+        <div className="border-l-4 border-crimson bg-crimson-soft/60 px-4 py-3 text-sm text-crimson flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Sample picker */}
-      <div className="card p-4">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
-            <Camera className="h-3.5 w-3.5" /> Or test starter-dataset photos
-          </span>
-          <span className="text-[11px] text-slate-400">PetFinder.my Pawpularity Dataset</span>
-        </div>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-          {studioSamples.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => loadAndScore(s.image)}
-              className={`group relative overflow-hidden rounded-xl border-2 text-left transition ${
-                selectedUrl === s.image ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200 hover:border-slate-300'
+      {/* Signature 60/40 Studio Workbench */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left column: Photo stage with cobalt crop-loupe brackets */}
+        <div className="lg:col-span-7 space-y-8">
+          <div className="space-y-3">
+            {/* Darkroom stage */}
+            <div
+              className={`bg-tint p-3 sm:p-4 border border-rule ${
+                cropRun ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : ''
               }`}
             >
-              <img src={s.image} alt={s.label} className="h-20 w-full object-cover" />
-              <div className="bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-700 truncate">
-                {s.label}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main workspace grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Image & Auto-Crop */}
-        <div className="lg:col-span-7 space-y-5">
-          <div className="card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-slate-900 px-3.5 py-2 text-white">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-brand-200">Pawpularity</div>
-                  <div className="text-2xl font-extrabold leading-tight" data-testid="pawpularity-score">
-                    {status === 'loading_model' || status === 'scoring'
-                      ? '…'
-                      : result
-                        ? (cropRun ? cropRun.best.score : result.score).toFixed(1)
-                        : '—'}
-                  </div>
-                </div>
-                {cropRun && (
-                  <div className="rounded-xl bg-warm-50 border border-warm-200 px-3 py-2">
-                    <div className="text-[10px] font-bold uppercase tracking-wide text-warm-700">Auto-Crop Delta</div>
-                    <div className="text-lg font-extrabold text-warm-700">
-                      {cropRun.best.deltaFromOriginal >= 0 ? '+' : ''}
-                      {cropRun.best.deltaFromOriginal.toFixed(1)} pts
-                    </div>
-                  </div>
-                )}
-                {result && (
-                  <div className="text-xs text-slate-500">
-                    <div>Model: <strong>EfficientNet-B0 ONNX</strong></div>
-                    <div>Inference: <strong>{result.latencyMs} ms</strong> (local CPU WASM)</div>
-                  </div>
-                )}
-              </div>
-              <button
-                onClick={handleAutoCrop}
-                disabled={status !== 'ready' || !imgElRef.current}
-                className="btn-warm"
-                data-testid="btn-auto-crop"
-              >
-                {status === 'optimizing' ? (
+              <div className={`crop-frame overflow-hidden bg-paper ${status === 'optimizing' ? 'is-scanning' : ''}`}>
+                {!cropRun && (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> Scoring 6 crops…
-                  </>
-                ) : (
-                  <>
-                    <Wand2 className="h-4 w-4" /> AI Auto-Crop &amp; Enhance
+                    <span className="crop-corner crop-corner-tl" />
+                    <span className="crop-corner crop-corner-tr" />
+                    <span className="crop-corner crop-corner-bl" />
+                    <span className="crop-corner crop-corner-br" />
                   </>
                 )}
-              </button>
-            </div>
-
-            {/* Before / After display */}
-            <div className={`grid gap-3 ${cropRun ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-              <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                <div className="absolute left-2.5 top-2.5 z-10 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-bold text-white">
-                  Original {result ? `• ${result.score.toFixed(1)}` : ''}
-                </div>
                 {selectedUrl ? (
-                  <img src={selectedUrl} alt="Original pet" className="h-72 w-full object-cover" />
+                  <img
+                    src={selectedUrl}
+                    alt="Original pet photo"
+                    className="h-[340px] sm:h-[400px] w-full object-cover block"
+                  />
                 ) : (
-                  <div className="h-72 flex items-center justify-center text-slate-400 text-sm">Select or upload a photo</div>
+                  <div className="h-[340px] sm:h-[400px] flex items-center justify-center text-sm text-muted">
+                    Choose a sample below or upload a photo to begin
+                  </div>
+                )}
+                {cropRun && (
+                  <span className="absolute bottom-2.5 left-2.5 bg-paper/95 border border-rule px-2.5 py-1 text-xs font-semibold text-ink tabular">
+                    Original {(cropRun ? cropRun.originalScore : result?.score)?.toFixed(1) ?? ''}
+                  </span>
                 )}
                 {(status === 'loading_model' || status === 'scoring') && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/45 text-white gap-2 backdrop-blur-[2px]">
-                    <Loader2 className="h-7 w-7 animate-spin" />
-                    <span className="text-xs font-semibold">
-                      {status === 'loading_model' ? 'Loading ONNX model (~16 MB cached)…' : 'Running inference…'}
+                  <div className="absolute inset-0 bg-paper/75 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 text-ink">
+                    <Loader2 className="h-6 w-6 animate-spin text-cobalt" />
+                    <span className="text-sm font-medium">
+                      {status === 'loading_model'
+                        ? 'Loading local vision model (cached after first visit)'
+                        : 'Scoring photograph'}
                     </span>
                   </div>
                 )}
               </div>
 
               {cropRun && (
-                <div
-                  className="relative overflow-hidden rounded-xl border-2 border-brand-500 bg-slate-100"
-                  data-testid="autocrop-result"
-                >
-                  <div className="absolute left-2.5 top-2.5 z-10 rounded-lg bg-brand-700 px-2.5 py-1 text-[11px] font-bold text-white flex items-center gap-1">
-                    <Sparkles className="h-3 w-3" /> Best: {cropRun.best.label} • {cropRun.best.score.toFixed(1)}
-                  </div>
-                  <img src={cropRun.best.dataUrl} alt="Optimized pet" className="h-72 w-full object-cover" />
+                <div className="crop-frame overflow-hidden bg-paper" data-testid="autocrop-result">
+                  <span className="crop-corner crop-corner-tl" />
+                  <span className="crop-corner crop-corner-tr" />
+                  <span className="crop-corner crop-corner-bl" />
+                  <span className="crop-corner crop-corner-br" />
+                  <img
+                    src={cropRun.best.dataUrl}
+                    alt={`Best crop: ${cropRun.best.label}`}
+                    className="h-[340px] sm:h-[400px] w-full object-cover block"
+                  />
+                  <span className="absolute bottom-2.5 left-2.5 bg-cobalt px-2.5 py-1 text-xs font-semibold text-paper tabular">
+                    Best: {cropRun.best.label} ({cropRun.best.score.toFixed(1)})
+                  </span>
                 </div>
               )}
             </div>
 
-            {/* Candidate breakdown */}
-            {cropRun && (
-              <div className="mt-4">
-                <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-                  <span className="font-semibold uppercase tracking-wide">6-Candidate Live ONNX Benchmark</span>
-                  <span>Total: {cropRun.totalMs} ms</span>
+            {/* Integrated readout strip */}
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+              <div className="flex items-baseline gap-6">
+                <div>
+                  <span className="text-xs text-muted block">Photo appeal score</span>
+                  <span
+                    className="font-display text-3xl font-bold text-ink tabular"
+                    data-testid="pawpularity-score"
+                  >
+                    {status === 'loading_model' || status === 'scoring'
+                      ? '—'
+                      : activeScore !== null
+                        ? activeScore.toFixed(1)
+                        : '—'}
+                  </span>
+                  <span className="text-sm text-muted ml-1">out of 100</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {cropRun.candidates.map((c) => {
-                    const isBest = c.id === cropRun.best.id;
-                    return (
+
+                {cropRun && (
+                  <div>
+                    <span className="text-xs text-muted block">Change from crop</span>
+                    <span
+                      className={`font-display text-2xl font-bold tabular ${
+                        cropRun.best.deltaFromOriginal > 0 ? 'text-cobalt' : 'text-ink'
+                      }`}
+                    >
+                      {cropRun.best.deltaFromOriginal >= 0 ? '+' : ''}
+                      {cropRun.best.deltaFromOriginal.toFixed(1)}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {result && (
+                <p className="text-xs text-muted tabular">
+                  Scored locally with EfficientNet-B0 in {result.latencyMs} ms. Photo never leaves this device.
+                </p>
+              )}
+            </div>
+
+            {/* Horizontal starter filmstrip */}
+            <div>
+              <div className="flex items-baseline justify-between mb-2">
+                <span className="text-xs font-semibold text-ink">Sample photos from starter dataset</span>
+                <span className="text-xs text-muted">Click any frame to score</span>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                {studioSamples.map((s) => {
+                  const active = selectedUrl === s.image;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => loadAndScore(s.image)}
+                      className={`group text-left transition-opacity ${
+                        active ? 'opacity-100' : 'opacity-75 hover:opacity-100'
+                      }`}
+                    >
                       <div
-                        key={c.id}
-                        className={`rounded-xl border p-2 text-xs ${
-                          isBest ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200 bg-slate-50/60'
+                        className={`overflow-hidden border-2 rounded-[4px] ${
+                          active ? 'border-cobalt' : 'border-transparent'
                         }`}
                       >
-                        <div className="flex items-center justify-between font-bold text-slate-800">
-                          <span className="truncate">{c.label}</span>
-                          {isBest && <Check className="h-3.5 w-3.5 text-brand-700 shrink-0" />}
-                        </div>
-                        <div className="mt-0.5 flex items-center justify-between text-slate-600">
-                          <span>Score: <strong>{c.score.toFixed(1)}</strong></span>
-                          <span className={c.deltaFromOriginal > 0 ? 'text-brand-700 font-bold' : 'text-slate-400'}>
-                            {c.deltaFromOriginal >= 0 ? '+' : ''}{c.deltaFromOriginal.toFixed(1)}
-                          </span>
-                        </div>
+                        <img src={s.image} alt={s.label} className="h-16 w-full object-cover block" />
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 12 Composition Attributes & Tips */}
-          {result && (
-            <div className="card p-5">
-              <h3 className="text-sm font-bold text-slate-900 mb-3">12 Multi-Task Composition Diagnostics</h3>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {result.attrs.map((a) => {
-                  const pct = Math.round(a.prob * 100);
-                  const active = pct >= 40;
-                  const cls = a.isWarning
-                    ? active
-                      ? 'bg-red-50 text-red-700 border-red-200'
-                      : 'bg-slate-50 text-slate-500 border-slate-200'
-                    : active
-                      ? 'bg-brand-50 text-brand-800 border-brand-200'
-                      : 'bg-slate-50 text-slate-500 border-slate-200';
-                  return (
-                    <span key={a.name} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${cls}`}>
-                      {a.name}: {pct}%
-                    </span>
+                      <span
+                        className={`mt-1 block text-[11px] truncate ${
+                          active ? 'font-semibold text-cobalt' : 'text-muted'
+                        }`}
+                      >
+                        {s.label}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
-              <div className="space-y-1.5">
-                {result.tips.map((tip, idx) => (
-                  <div key={idx} className="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs text-slate-700">
-                    • {tip}
-                  </div>
-                ))}
+            </div>
+          </div>
+
+          {/* 6-candidate crop ledger table */}
+          {cropRun && (
+            <div>
+              <div className="flex items-baseline justify-between mb-2">
+                <h2 className="text-lg font-bold text-ink">Crop test results</h2>
+                <span className="text-xs text-muted tabular">
+                  Six frames tested in {cropRun.totalMs} ms
+                </span>
               </div>
+              <table className="w-full text-sm border-t border-rule">
+                <thead>
+                  <tr className="border-b border-rule text-left text-xs text-muted">
+                    <th className="py-2 font-medium">Frame option</th>
+                    <th className="py-2 text-right font-medium">Score</th>
+                    <th className="py-2 text-right font-medium">Change</th>
+                    <th className="py-2 text-right font-medium">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cropRun.candidates.map((c) => {
+                    const isBest = c.id === cropRun.best.id;
+                    return (
+                      <tr
+                        key={c.id}
+                        className={`border-b border-rule/70 ${isBest ? 'bg-cobalt-soft/55 font-semibold' : ''}`}
+                      >
+                        <td className="py-2.5 flex items-center gap-2 text-ink">
+                          {isBest && <Check className="h-4 w-4 text-cobalt shrink-0" />}
+                          <span>{c.label}</span>
+                        </td>
+                        <td className="py-2.5 text-right tabular">{c.score.toFixed(1)}</td>
+                        <td
+                          className={`py-2.5 text-right tabular ${
+                            c.deltaFromOriginal > 0 ? 'text-cobalt' : 'text-muted'
+                          }`}
+                        >
+                          {c.deltaFromOriginal >= 0 ? '+' : ''}
+                          {c.deltaFromOriginal.toFixed(1)}
+                        </td>
+                        <td className="py-2.5 text-right text-muted tabular">{c.latencyMs} ms</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Flat 2-column composition diagnostics (no pill clutter) */}
+          {result && (
+            <div className="pt-2">
+              <h2 className="text-lg font-bold text-ink mb-1">What the model sees</h2>
+              <p className="text-sm text-muted mb-4 max-w-[60ch]">
+                {result.tips[0]}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 border-t border-rule pt-4">
+                {result.attrs.map((a) => {
+                  const pct = Math.round(a.prob * 100);
+                  const barColor = a.isWarning
+                    ? pct >= 40
+                      ? 'bg-crimson'
+                      : 'bg-rule'
+                    : pct >= 40
+                      ? 'bg-cobalt'
+                      : 'bg-rule';
+                  return (
+                    <div key={a.name} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className={a.isWarning && pct >= 40 ? 'font-semibold text-crimson' : 'text-ink'}>
+                          {a.name}
+                        </span>
+                        <span className="text-muted tabular">{pct}%</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-tint overflow-hidden rounded-[2px]">
+                        <div className={`h-full ${barColor}`} style={{ width: `${Math.max(2, pct)}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {result.tips.length > 1 && (
+                <ul className="mt-4 space-y-1 text-sm text-muted list-disc pl-5">
+                  {result.tips.slice(1).map((tip, idx) => (
+                    <li key={idx}>{tip}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
 
-        {/* Right: Shareable Supporter Card & Micro-Donation */}
-        <div className="lg:col-span-5">
-          <div className="card p-5 sticky top-20">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Shareable Supporter Card</h3>
-                <p className="text-xs text-slate-500">Premium digital perk that funds urgent shelter care</p>
-              </div>
-              {cardUnlocked ? (
-                <span className="rounded-full bg-brand-100 px-2.5 py-1 text-[11px] font-bold text-brand-800">
-                  HD UNLOCKED
-                </span>
-              ) : (
-                <span className="rounded-full bg-warm-100 px-2.5 py-1 text-[11px] font-bold text-warm-700">
-                  PREVIEW
-                </span>
-              )}
-            </div>
+        {/* Right column: Open Supporter Card studio */}
+        <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
+          <div className="flex items-baseline justify-between border-b border-rule pb-2">
+            <h2 className="text-lg font-bold text-ink">Supporter print card</h2>
+            <span
+              className={`text-xs font-semibold ${
+                cardUnlocked ? 'text-forest' : 'text-muted'
+              }`}
+            >
+              {cardUnlocked ? 'HD edition ready' : 'Preview copy'}
+            </span>
+          </div>
 
-            <div className="mb-3">
-              <label className="label-text">Your Pet&apos;s Name</label>
-              <input
-                type="text"
-                value={petName}
-                onChange={(e) => setPetName(e.target.value)}
-                maxLength={24}
-                className="input-field"
-                placeholder="e.g. Mochi, Bella, Milo"
+          <div>
+            <label htmlFor="pet-name-input" className="field-label">
+              Pet name on card
+            </label>
+            <input
+              id="pet-name-input"
+              type="text"
+              value={petName}
+              onChange={(e) => setPetName(e.target.value)}
+              maxLength={24}
+              className="field"
+              placeholder="For example: Mochi, Bella, Milo"
+            />
+          </div>
+
+          {cardUrl ? (
+            <div className="border border-rule bg-tint p-2">
+              <img src={cardUrl} alt="Supporter card preview" className="w-full h-auto block" />
+            </div>
+          ) : (
+            <div className="h-80 border border-rule bg-tint flex items-center justify-center text-sm text-muted">
+              Preparing preview card
+            </div>
+          )}
+
+          {pairedRescue && (
+            <div className="flex items-center gap-3.5 border-l-4 border-marigold pl-3.5 py-1">
+              <img
+                src={pairedRescue.image}
+                alt={pairedRescue.name}
+                className="h-12 w-12 object-cover rounded-[4px] border border-rule shrink-0"
               />
-            </div>
-
-            {cardUrl ? (
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-inner">
-                <img src={cardUrl} alt="Supporter card preview" className="w-full h-auto" />
+              <div className="text-xs leading-relaxed">
+                <p className="font-semibold text-ink">
+                  Paired with {pairedRescue.name} in {pairedRescue.state_label}
+                </p>
+                <p className="text-muted">
+                  Estimated {Math.round(pairedRescue.oof_urgency_p4 * 100)}% risk of waiting past 100 days.
+                </p>
               </div>
+            </div>
+          )}
+
+          <div className="space-y-2 pt-1">
+            {cardUnlocked ? (
+              <button
+                onClick={handleDownloadCard}
+                className="btn-cobalt w-full py-3"
+                data-testid="btn-download-hd"
+              >
+                <Download className="h-4 w-4" />
+                Download HD PNG (1080×1350)
+              </button>
             ) : (
-              <div className="h-80 rounded-xl bg-slate-100 flex items-center justify-center text-sm text-slate-400">
-                Generating card preview…
-              </div>
+              <button
+                onClick={handleUnlockCheckout}
+                disabled={!result}
+                className="btn-marigold w-full py-3"
+                data-testid="btn-unlock-card"
+              >
+                Donate RM 20 to download HD card
+              </button>
             )}
-
-            {pairedRescue && (
-              <div className="mt-3 rounded-xl bg-brand-50/70 border border-brand-200 p-3 flex items-center gap-3">
-                <img
-                  src={pairedRescue.image}
-                  alt={pairedRescue.name}
-                  className="h-12 w-12 rounded-lg object-cover border border-white shadow-sm"
-                />
-                <div className="text-xs">
-                  <div className="font-bold text-slate-900">Paired Urgent Rescue: {pairedRescue.name}</div>
-                  <div className="text-slate-600">
-                    {pairedRescue.species} · {pairedRescue.state_label} · High-risk shelter stay ({Math.round(pairedRescue.oof_urgency_p4 * 100)}%)
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-4 space-y-2">
-              {cardUnlocked ? (
-                <button onClick={handleDownloadCard} className="btn-primary w-full py-3" data-testid="btn-download-hd">
-                  <Download className="h-4 w-4" /> Download Watermark-Free HD PNG (1080×1350)
-                </button>
-              ) : (
-                <button
-                  onClick={handleUnlockCheckout}
-                  disabled={!result}
-                  className="btn-warm w-full py-3"
-                  data-testid="btn-unlock-card"
-                >
-                  <Heart className="h-4 w-4" /> Unlock HD Card &amp; Donate RM 20 (Simulated)
-                </button>
-              )}
-              <p className="text-center text-[11px] text-slate-500">
-                Zero physical shipping • 100% digital perk • Simulated sandbox checkout
-              </p>
-            </div>
+            <p className="text-xs text-muted">
+              Digital download with no shipping. Uses sandbox checkout so nothing is charged.
+            </p>
           </div>
         </div>
       </div>

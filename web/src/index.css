@@ -3,33 +3,183 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+  html {
+    background-color: #FFFFFF;
+    color: #16202A;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    color: #16202A;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1B4FD8;
+    outline-offset: 2px;
   }
 }
 
-.card {
-  @apply bg-white rounded-2xl border border-slate-200/80 shadow-sm;
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-.btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+.btn-cobalt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 6px;
+  background-color: #1B4FD8;
+  color: #FFFFFF;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: background-color 140ms ease;
 }
 
-.btn-warm {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-warm-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-warm-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+.btn-cobalt:hover:not(:disabled) {
+  background-color: #1640B0;
 }
 
-.btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99];
+.btn-cobalt:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.input-field {
-  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+.btn-marigold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 6px;
+  background-color: #D97706;
+  color: #FFFFFF;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: background-color 140ms ease;
 }
 
-.label-text {
-  @apply block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1;
+.btn-marigold:hover:not(:disabled) {
+  background-color: #B45309;
+}
+
+.btn-marigold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #C5CFD8;
+  background-color: #FFFFFF;
+  color: #16202A;
+  padding: 0.5625rem 0.9375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: #16202A;
+  background-color: #F2F5F7;
+}
+
+.field {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #C5CFD8;
+  background-color: #FFFFFF;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #16202A;
+  transition: border-color 140ms ease;
+}
+
+.field:focus {
+  border-color: #1B4FD8;
+  outline: 2px solid rgba(27, 79, 216, 0.16);
+  outline-offset: 0;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #16202A;
+  margin-bottom: 0.3rem;
+}
+
+/* Signature photographic crop-loupe brackets on the Photo Studio stage */
+.crop-frame {
+  position: relative;
+}
+
+.crop-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #1B4FD8;
+  pointer-events: none;
+  z-index: 15;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crop-corner-tl { top: 10px; left: 10px; border-top: 3px solid #1B4FD8; border-left: 3px solid #1B4FD8; }
+.crop-corner-tr { top: 10px; right: 10px; border-top: 3px solid #1B4FD8; border-right: 3px solid #1B4FD8; }
+.crop-corner-bl { bottom: 10px; left: 10px; border-bottom: 3px solid #1B4FD8; border-left: 3px solid #1B4FD8; }
+.crop-corner-br { bottom: 10px; right: 10px; border-bottom: 3px solid #1B4FD8; border-right: 3px solid #1B4FD8; }
+
+.crop-frame.is-scanning .crop-corner-tl { transform: translate(18px, 18px); }
+.crop-frame.is-scanning .crop-corner-tr { transform: translate(-18px, 18px); }
+.crop-frame.is-scanning .crop-corner-bl { transform: translate(18px, -18px); }
+.crop-frame.is-scanning .crop-corner-br { transform: translate(-18px, -18px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .crop-corner {
+    transition: none;
+  }
+  .btn-cobalt, .btn-marigold, .btn-outline, .field {
+    transition: none;
+  }
+}
+
+/* Custom hairline range sliders */
+input[type='range'].studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #D8E0E6;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input[type='range'].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1B4FD8;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1px #1B4FD8;
+}
+
+input[type='range'].studio-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1B4FD8;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1px #1B4FD8;
 }

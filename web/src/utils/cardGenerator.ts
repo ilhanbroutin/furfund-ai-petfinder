@@ -1,6 +1,7 @@
 /**
- * Canvas generator for shareable "FurFund AI Pawpularity & Rescue Supporter Card".
- * Free preview includes a gentle watermark; simulated micro-donation unlocks the clean HD PNG.
+ * Canvas generator for the shareable FurFund rescue supporter card.
+ * Matches the sunlit photo-lab print aesthetic: crisp white mount, harbor ink type,
+ * cobalt registration corner marks, and marigold rescue note.
  */
 
 export async function renderSupporterCard(opts: {
@@ -22,123 +23,147 @@ export async function renderSupporterCard(opts: {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  // Gradient background
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#0f766e');
-  bg.addColorStop(0.55, '#115e59');
-  bg.addColorStop(1, '#134e4a');
-  ctx.fillStyle = bg;
+  // Cool daylight mat backing
+  ctx.fillStyle = '#F2F5F7';
   ctx.fillRect(0, 0, width, height);
 
-  // Decorative circles
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  ctx.beginPath();
-  ctx.arc(width * 0.9, height * 0.12, 180 * s, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(width * 0.08, height * 0.88, 220 * s, 0, Math.PI * 2);
-  ctx.fill();
+  // White print sheet with crisp hairline border
+  const sheetX = 36 * s;
+  const sheetY = 36 * s;
+  const sheetW = width - 72 * s;
+  const sheetH = height - 72 * s;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(sheetX, sheetY, sheetW, sheetH);
+  ctx.strokeStyle = '#D8E0E6';
+  ctx.lineWidth = 1.5 * s;
+  ctx.strokeRect(sheetX, sheetY, sheetW, sheetH);
 
-  // White inner card
-  const pad = 42 * s;
-  ctx.fillStyle = '#ffffff';
-  roundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 28 * s);
-  ctx.fill();
+  // Top header line
+  const innerX = sheetX + 36 * s;
+  const innerW = sheetW - 72 * s;
+  ctx.fillStyle = '#16202A';
+  ctx.font = `700 ${18 * s}px "Bricolage Grotesque", system-ui, sans-serif`;
+  ctx.fillText('FurFund', innerX, sheetY + 46 * s);
 
-  // Header brand pill
-  ctx.fillStyle = '#f0fdfa';
-  roundRect(ctx, pad + 32 * s, pad + 28 * s, 265 * s, 38 * s, 19 * s);
-  ctx.fill();
-  ctx.fillStyle = '#0f766e';
-  ctx.font = `700 ${15 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText('FURFUND AI  •  PETFINDER.MY', pad + 52 * s, pad + 52 * s);
+  ctx.fillStyle = '#526273';
+  ctx.font = `500 ${13 * s}px "DM Sans", system-ui, sans-serif`;
+  ctx.textAlign = 'right';
+  ctx.fillText('PetFinder.my supporter print', innerX + innerW, sheetY + 45 * s);
+  ctx.textAlign = 'left';
 
-  // Load pet image
+  // Load and crop photo into crisp print window
   const img = await loadImage(opts.photoUrl);
-  const ix = pad + 32 * s;
-  const iy = pad + 88 * s;
-  const iw = width - pad * 2 - 64 * s;
-  const ih = 470 * s;
+  const imgY = sheetY + 68 * s;
+  const imgH = 510 * s;
 
   ctx.save();
-  roundRect(ctx, ix, iy, iw, ih, 20 * s);
+  ctx.beginPath();
+  ctx.rect(innerX, imgY, innerW, imgH);
   ctx.clip();
-  // Cover fit
   const ir = img.naturalWidth / Math.max(img.naturalHeight, 1);
-  const cr = iw / ih;
-  let dw = iw;
-  let dh = ih;
-  let dx = ix;
-  let dy = iy;
+  const cr = innerW / imgH;
+  let dw = innerW;
+  let dh = imgH;
+  let dx = innerX;
+  let dy = imgY;
   if (ir > cr) {
-    dw = ih * ir;
-    dx = ix - (dw - iw) / 2;
+    dw = imgH * ir;
+    dx = innerX - (dw - innerW) / 2;
   } else {
-    dh = iw / ir;
-    dy = iy - (dh - ih) / 2;
+    dh = innerW / ir;
+    dy = imgY - (dh - imgH) / 2;
   }
   ctx.drawImage(img, dx, dy, dw, dh);
   ctx.restore();
 
-  // Score badge overlay on photo
-  const bx = ix + 20 * s;
-  const by = iy + ih - 86 * s;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-  roundRect(ctx, bx, by, 185 * s, 68 * s, 16 * s);
-  ctx.fill();
-  ctx.fillStyle = '#99f6e4';
-  ctx.font = `600 ${11 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText('PAWPULARITY SCORE', bx + 16 * s, by + 24 * s);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `800 ${28 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText(`${opts.pawpularityScore.toFixed(1)}`, bx + 16 * s, by + 56 * s);
-  if (opts.liftDelta > 0.05) {
-    ctx.fillStyle = '#fdba74';
-    ctx.font = `700 ${13 * s}px Inter, system-ui, sans-serif`;
-    ctx.fillText(`+${opts.liftDelta.toFixed(1)} lift`, bx + 102 * s, by + 54 * s);
-  }
-
-  // Title & Impact copy
-  const ty = iy + ih + 52 * s;
-  ctx.fillStyle = '#0f172a';
-  ctx.font = `800 ${34 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText(opts.petName || 'My Best Friend', ix, ty);
-
-  ctx.fillStyle = '#ea580c';
-  ctx.font = `700 ${16 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText(`Official FurFund Rescue Supporter Card`, ix, ty + 32 * s);
-
-  ctx.fillStyle = '#f8fafc';
-  roundRect(ctx, ix, ty + 54 * s, iw, 108 * s, 16 * s);
-  ctx.fill();
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1.5 * s;
+  // Cobalt registration corner brackets inside the photograph
+  const m = 14 * s;
+  const bLen = 22 * s;
+  ctx.strokeStyle = '#1B4FD8';
+  ctx.lineWidth = 3 * s;
+  // TL
+  ctx.beginPath();
+  ctx.moveTo(innerX + m, imgY + m + bLen);
+  ctx.lineTo(innerX + m, imgY + m);
+  ctx.lineTo(innerX + m + bLen, imgY + m);
+  ctx.stroke();
+  // TR
+  ctx.beginPath();
+  ctx.moveTo(innerX + innerW - m - bLen, imgY + m);
+  ctx.lineTo(innerX + innerW - m, imgY + m);
+  ctx.lineTo(innerX + innerW - m, imgY + m + bLen);
+  ctx.stroke();
+  // BL
+  ctx.beginPath();
+  ctx.moveTo(innerX + m, imgY + imgH - m - bLen);
+  ctx.lineTo(innerX + m, imgY + imgH - m);
+  ctx.lineTo(innerX + m + bLen, imgY + imgH - m);
+  ctx.stroke();
+  // BR
+  ctx.beginPath();
+  ctx.moveTo(innerX + innerW - m - bLen, imgY + imgH - m);
+  ctx.lineTo(innerX + innerW - m, imgY + imgH - m);
+  ctx.lineTo(innerX + innerW - m, imgY + imgH - m - bLen);
   ctx.stroke();
 
-  ctx.fillStyle = '#475569';
-  ctx.font = `500 ${14 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText(`Supporting urgent rescue care for`, ix + 20 * s, ty + 88 * s);
-  ctx.fillStyle = '#0f172a';
-  ctx.font = `700 ${20 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText(`${opts.pairedRescueName}  •  RM ${opts.donationRm} pledged (simulated)`, ix + 20 * s, ty + 118 * s);
-  ctx.fillStyle = '#0f766e';
-  ctx.font = `600 ${13 * s}px Inter, system-ui, sans-serif`;
-  ctx.fillText(`100% browser-native AI • $0.00 inference cost`, ix + 20 * s, ty + 144 * s);
-
-  // Watermark if locked
+  // Subtle corner preview stamp if locked (never blocks the pet's face)
   if (!opts.unlocked) {
-    ctx.save();
-    ctx.translate(width / 2, height * 0.44);
-    ctx.rotate(-0.32);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.46)';
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-    ctx.lineWidth = 2 * s;
-    ctx.font = `800 ${46 * s}px Inter, system-ui, sans-serif`;
+    const tagW = 148 * s;
+    const tagH = 30 * s;
+    ctx.fillStyle = 'rgba(22, 32, 42, 0.84)';
+    ctx.fillRect(innerX + innerW - tagW - 14 * s, imgY + 14 * s, tagW, tagH);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `600 ${12 * s}px "DM Sans", system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('PREVIEW • DONATE TO UNLOCK HD', 0, 0);
-    ctx.strokeText('PREVIEW • DONATE TO UNLOCK HD', 0, 0);
-    ctx.restore();
+    ctx.fillText('Preview copy', innerX + innerW - 14 * s - tagW / 2, imgY + 34 * s);
+    ctx.textAlign = 'left';
   }
+
+  // Title row + right-aligned appeal score
+  const captionY = imgY + imgH + 54 * s;
+  ctx.fillStyle = '#16202A';
+  ctx.font = `700 ${36 * s}px "Bricolage Grotesque", system-ui, sans-serif`;
+  ctx.fillText((opts.petName || 'My pet').slice(0, 22), innerX, captionY);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#1B4FD8';
+  ctx.font = `700 ${34 * s}px "Bricolage Grotesque", system-ui, sans-serif`;
+  ctx.fillText(`${opts.pawpularityScore.toFixed(1)}`, innerX + innerW, captionY);
+  ctx.fillStyle = '#526273';
+  ctx.font = `500 ${12 * s}px "DM Sans", system-ui, sans-serif`;
+  const liftLabel = opts.liftDelta > 0.05 ? `Photo score (+${opts.liftDelta.toFixed(1)} crop lift)` : 'Photo score out of 100';
+  ctx.fillText(liftLabel, innerX + innerW, captionY + 22 * s);
+  ctx.textAlign = 'left';
+
+  // Horizontal hairline rule
+  const ruleY = captionY + 46 * s;
+  ctx.strokeStyle = '#D8E0E6';
+  ctx.lineWidth = 1.5 * s;
+  ctx.beginPath();
+  ctx.moveTo(innerX, ruleY);
+  ctx.lineTo(innerX + innerW, ruleY);
+  ctx.stroke();
+
+  // Rescue pairing block
+  ctx.fillStyle = '#D97706';
+  ctx.fillRect(innerX, ruleY + 22 * s, 4 * s, 54 * s);
+
+  ctx.fillStyle = '#526273';
+  ctx.font = `500 ${13 * s}px "DM Sans", system-ui, sans-serif`;
+  ctx.fillText('Paired shelter pledge (sandbox test)', innerX + 18 * s, ruleY + 42 * s);
+
+  ctx.fillStyle = '#16202A';
+  ctx.font = `700 ${19 * s}px "DM Sans", system-ui, sans-serif`;
+  ctx.fillText(`${opts.pairedRescueName}, RM ${opts.donationRm}`, innerX + 18 * s, ruleY + 69 * s);
+
+  // Subtle bottom line
+  ctx.fillStyle = '#526273';
+  ctx.font = `400 ${12 * s}px "DM Sans", system-ui, sans-serif`;
+  ctx.fillText(
+    opts.unlocked ? 'Full-resolution supporter edition (1080×1350)' : 'Donate to unlock clean 1080×1350 print PNG',
+    innerX,
+    sheetY + sheetH - 26 * s,
+  );
 
   return canvas.toDataURL('image/png');
 }
@@ -151,14 +176,4 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     img.onerror = (e) => reject(e);
     img.src = url;
   });
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }

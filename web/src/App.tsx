@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Camera, PawPrint, Radar, ShieldCheck } from 'lucide-react';
 import { FurBoostStudio } from './components/FurBoostStudio';
 import { UrgentRescueRadar } from './components/UrgentRescueRadar';
 import { AntiAbuseGuard } from './components/AntiAbuseGuard';
@@ -12,11 +11,11 @@ import { DonationIntent, MetricsSummary, SamplePet, StudioSample } from './types
 
 type TabKey = 'studio' | 'radar' | 'guard' | 'metrics';
 
-const TABS: { key: TabKey; label: string; short: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'studio', label: 'FurBoost Studio', short: 'Studio', icon: Camera },
-  { key: 'radar', label: 'Urgent Rescue Radar', short: 'Radar', icon: Radar },
-  { key: 'guard', label: 'Anti-Abuse Guard', short: 'Guard', icon: ShieldCheck },
-  { key: 'metrics', label: 'Validation & Costs', short: 'Metrics', icon: BarChart3 },
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'studio', label: 'Photo studio' },
+  { key: 'radar', label: 'Rescue radar' },
+  { key: 'guard', label: 'Sponsor guard' },
+  { key: 'metrics', label: 'Model & costs' },
 ];
 
 export default function App() {
@@ -46,70 +45,102 @@ export default function App() {
     intent.onComplete?.(amountRm);
   };
 
+  const switchTab = (next: TabKey) => {
+    setTab(next);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-sm">
-              <PawPrint className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-base font-extrabold leading-none text-slate-900">FurFund AI</div>
-              <div className="text-[10px] font-semibold text-brand-700 mt-0.5">Zero-Server Rescue Fundraising</div>
-            </div>
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      {/* Quiet single-row header with crisp bottom hairline */}
+      <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-rule">
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 h-14 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-8 min-w-0">
+            <a
+              href="#studio"
+              onClick={(e) => {
+                e.preventDefault();
+                switchTab('studio');
+              }}
+              className="flex items-center gap-2 shrink-0"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path d="M2 7V2H7" stroke="#1B4FD8" strokeWidth="2.4" strokeLinecap="square" />
+                <path d="M13 2H18V7" stroke="#1B4FD8" strokeWidth="2.4" strokeLinecap="square" />
+                <path d="M18 13V18H13" stroke="#1B4FD8" strokeWidth="2.4" strokeLinecap="square" />
+                <path d="M7 18H2V13" stroke="#1B4FD8" strokeWidth="2.4" strokeLinecap="square" />
+                <circle cx="10" cy="10" r="2.6" fill="#D97706" />
+              </svg>
+              <span className="font-display text-lg font-extrabold tracking-tight text-ink">
+                FurFund
+              </span>
+            </a>
+
+            <nav className="hidden md:flex items-center gap-6 h-14" aria-label="Primary">
+              {TABS.map(({ key, label }) => {
+                const active = tab === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => switchTab(key)}
+                    data-testid={`tab-${key}`}
+                    className={`relative h-full px-0.5 text-sm font-semibold transition-colors ${
+                      active ? 'text-ink' : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {label}
+                    {active && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-cobalt" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <nav className="hidden md:flex items-center gap-1 rounded-xl bg-slate-100 p-1">
-            {TABS.map(({ key, label, icon: Icon }) => (
+          <div className="flex items-center gap-4 shrink-0 text-xs">
+            {totalRaisedRm > 0 && (
+              <span className="font-semibold text-cobalt tabular">
+                Test pledges: RM {totalRaisedRm}
+              </span>
+            )}
+            <span className="text-muted font-medium">Sandbox mode</span>
+          </div>
+        </div>
+
+        {/* Mobile navigation strip */}
+        <nav
+          className="md:hidden border-t border-rule px-4 flex items-center gap-5 overflow-x-auto h-11 bg-paper"
+          aria-label="Primary mobile"
+        >
+          {TABS.map(({ key, label }) => {
+            const active = tab === key;
+            return (
               <button
                 key={key}
                 onClick={() => setTab(key)}
-                data-testid={`tab-${key}`}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                  tab === key
-                    ? 'bg-white text-brand-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`relative h-full whitespace-nowrap text-xs font-semibold ${
+                  active ? 'text-ink' : 'text-muted'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
                 {label}
+                {active && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-cobalt" />
+                )}
               </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {totalRaisedRm > 0 && (
-              <span className="hidden sm:inline-flex items-center rounded-full bg-brand-50 border border-brand-200 px-3 py-1 text-xs font-bold text-brand-800">
-                Session Pledged: RM {totalRaisedRm}
-              </span>
-            )}
-            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">
-              DEMO • SIMULATED PAYMENTS
-            </span>
-          </div>
-        </div>
-
-        {/* Mobile tab strip */}
-        <div className="md:hidden border-t border-slate-100 px-2 py-1.5 flex justify-around bg-white">
-          {TABS.map(({ key, short, icon: Icon }) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              className={`flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[10px] font-bold ${
-                tab === key ? 'text-brand-700 bg-brand-50' : 'text-slate-500'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {short}
-            </button>
-          ))}
-        </div>
+            );
+          })}
+        </nav>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6">
+      <main className="flex-1 mx-auto w-full max-w-[1320px] px-5 sm:px-8 py-8 sm:py-10">
         {tab === 'studio' && (
           <FurBoostStudio
             studioSamples={studioSamples}
@@ -128,15 +159,14 @@ export default function App() {
         {tab === 'metrics' && <ValidationEconomics metrics={metrics} />}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <div>
-            <strong>FurFund AI</strong> · Built for <em>PetFinder.my - AI Fur Good</em> (Kaggle Research Hackathon) · MIT Open-Source License
-          </div>
-          <div>
-            100% browser-native inference (ONNX Runtime Web + TS LightGBM) · Starter datasets only · Zero live PetFinder.my scraping
-          </div>
+      <footer className="border-t border-rule mt-12">
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
+          <p>
+            FurFund for PetFinder.my AI Fur Good. Released under the MIT license.
+          </p>
+          <p>
+            All three models run in your browser using starter datasets only. Test payments never charge a card.
+          </p>
         </div>
       </footer>
 

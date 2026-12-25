@@ -101,9 +101,9 @@ def main() -> None:
             page.click('[data-testid="btn-unlock-card"]')
             page.wait_for_timeout(300)
             page.screenshot(path=str(SHOTS_DIR / "05_simulated_checkout.png"))
-            page.get_by_role("button", name="Confirm Simulated Pledge").click()
+            page.get_by_role("button", name="Complete test donation").click()
             page.wait_for_timeout(900)
-            page.get_by_role("button", name="Return to App").click()
+            page.get_by_role("button", name="Done").click()
             page.wait_for_selector('[data-testid="btn-download-hd"]', timeout=5000)
             print("[studio] Simulated checkout unlocked HD card download!")
 
